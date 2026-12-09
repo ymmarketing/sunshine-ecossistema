@@ -15,6 +15,8 @@
   return p;
  }
 
+ function msg(t){var p=document.getElementById('mpPanel');if(!p)return;var n=document.createElement('div');n.className='note';n.id='mpMsg';n.textContent=t;p.appendChild(n);}
+
  async function render(){
   var p=panel(),c=client();if(!p||!c)return;
   var s=await c.rpc('mercadopago_status');
@@ -36,10 +38,9 @@
    btn.disabled=false;
    var err=r.error?(r.data&&(r.data.detail||r.data.error))||r.error.message:(r.data&&r.data.error?(r.data.detail||r.data.error):null);
    if(err&&r.error&&r.error.context&&r.error.context.json){try{var j=await r.error.context.json();err=j.detail||j.error||err;}catch(_){}}
-   if(err){alert('Não conectou: '+err);await render();return;}
+   if(err){await render();msg('Não conectou: '+err);return;}
    var fs=(r.data&&r.data.firstSync&&r.data.firstSync.counts)||{};
-   alert('Mercado Pago conectado ('+(r.data.account||'')+'). Novas entradas: '+(fs.created||0)+'.');
-   await render();
+   await render();msg('Mercado Pago conectado ('+(r.data.account||'')+'). Novas entradas: '+(fs.created||0)+'.');
   });
  }
 
