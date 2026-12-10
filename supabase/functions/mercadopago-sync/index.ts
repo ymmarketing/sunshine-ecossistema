@@ -40,9 +40,15 @@ function payerInfo(p: any) {
   const bank = p?.point_of_interaction?.transaction_data?.bank_info?.payer || {};
   const payer = p?.payer || {};
   const fromPayer = [payer.first_name, payer.last_name].filter(Boolean).join(" ").trim();
-  const name = String(bank.long_name || bank.account_holder_name || fromPayer || "").trim() || null;
-  const doc = payer?.identification?.number || bank?.identification?.number || null;
-  const email = payer?.email && !String(payer.email).endsWith("@testuser.com") ? String(payer.email) : null;
+  // No Pix recebido na chave o Mercado Pago NÃO informa o nome da pessoa:
+  // bank_info.payer.long_name é o banco de origem e payer.identification é o CNPJ do banco.
+  const bankName = String(bank.long_name || "").trim();
+  const holder = String(bank.account_holder_name || fromPayer || "").trim();
+  const shortBank = bankName.replace(/\s*-\s*INSTITUI[ÇC][ÃA]O DE PAGAMENTO/i, "").slice(0, 70).trim();
+  const name = holder || (shortBank ? `Nome não informado · Pix via ${shortBank}` : null);
+  const idType = String(payer?.identification?.type || "").toUpperCase();
+  const doc = idType === "CPF" ? payer.identification.number : (holder ? payer?.identification?.number || null : null);
+  const email = String(payer?.email || "").includes("@") && !String(payer.email).endsWith("@testuser.com") ? String(payer.email) : null;
   const phone = payer?.phone?.number ? `${payer.phone.area_code || ""}${payer.phone.number}` : null;
   return { name, doc, email, phone };
 }
